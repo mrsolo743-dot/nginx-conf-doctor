@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nginx-conf-doctor"
+version = "1.0.0"
+description = "Линтер и аудитор конфигурации nginx: безопасность, TLS, маршрутизация и производительность без запуска nginx"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "mrsolo743-dot"}]
+requires-python = ">=3.9"
+keywords = ["nginx", "linter", "security", "tls", "devops", "config"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Environment :: Console",
+    "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
+    "Topic :: Security",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "playwright>=1.40"]
+
+[project.scripts]
+nginx-conf-doctor = "nginx_conf_doctor.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/mrsolo743-dot/nginx-conf-doctor"
+
+[tool.setuptools.packages.find]
+include = ["nginx_conf_doctor*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

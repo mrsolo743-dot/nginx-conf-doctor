@@ -1,0 +1,8 @@
+{
+  "disable": ["worker-processes-fixed"],
+  "severity": {"missing-security-headers": "warning"},
+  "extra_directives": ["more_set_headers"],
+  "hsts_min_age": 31536000,
+  "fail_on": "warning",
+  "min_score": 80
+}

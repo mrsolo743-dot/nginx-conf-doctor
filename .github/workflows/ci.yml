@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: pytest (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.9", "3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Установка
+        run: python -m pip install -e ".[dev]"
+      - name: Chromium для теста HTML-отчёта
+        if: matrix.os == 'ubuntu-latest'
+        run: python -m playwright install --with-deps chromium
+      - name: Тесты
+        run: python -m pytest -q
+
+  self-check:
+    name: Проверка демо-конфигов
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install .
+      - name: after/ должен быть чистым
+        run: nginx-conf-doctor check examples/after --fail-on info
+      - name: Аннотации для before/ (не роняют сборку)
+        run: nginx-conf-doctor check examples/before -f github --fail-on never
+      - name: HTML-отчёт
+        run: nginx-conf-doctor check examples/before -f html -o report.html --fail-on never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nginx-conf-doctor-report
+          path: report.html
